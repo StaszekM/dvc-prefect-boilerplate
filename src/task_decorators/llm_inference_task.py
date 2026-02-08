@@ -14,7 +14,7 @@ from src.prefect_blocks.s3_bucket import BUCKET_BLOCK_NAME
 
 TASK_CACHE_POLICY = (
     INPUTS - "api_key"
-) + TASK_SOURCE  # Cache based on function source code (including the decorator) and inputs (except 'api_key', we do not want anyone to see our API key in the shared cache)
+) + TASK_SOURCE  # Cache based on function source code and inputs (except 'api_key', we do not want anyone to see our API key in the shared cache)
 REDIS_HOST = os.environ["REDIS_HOST"]
 REDIS_PORT = int(os.environ["REDIS_PORT"])
 REDIS_USERNAME = os.environ["REDIS_USERNAME"]
