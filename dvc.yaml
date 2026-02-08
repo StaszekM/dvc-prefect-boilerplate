@@ -1,0 +1,9 @@
+stages:
+  inference:
+    cmd: python -m src.stages.inference data/input.txt out/output.txt
+    deps:
+      - src/stages/inference.py
+      - src/simulate_llm_inference.py
+      - data/input.txt
+    outs:
+      - out/output.txt

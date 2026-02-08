@@ -1,0 +1,11 @@
+[project]
+name = "dvc-prefect-boilerplate"
+version = "0.1.0"
+description = "Boilerplate for DVC and Prefect integration"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "dvc>=3.66.1",
+    "prefect>=3.6.16",
+    "tqdm>=4.67.3",
+]

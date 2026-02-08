@@ -1,0 +1,5 @@
+outs:
+- md5: a27880138293246eea0bb4805f034a9c
+  size: 631
+  hash: md5
+  path: input.txt

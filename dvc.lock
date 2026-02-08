@@ -1,0 +1,22 @@
+schema: '2.0'
+stages:
+  inference:
+    cmd: python -m src.stages.inference data/input.txt out/output.txt
+    deps:
+    - path: data/input.txt
+      hash: md5
+      md5: a27880138293246eea0bb4805f034a9c
+      size: 631
+    - path: src/simulate_llm_inference.py
+      hash: md5
+      md5: 2847ba29fcf56e12d39b09b9b84b7903
+      size: 652
+    - path: src/stages/inference.py
+      hash: md5
+      md5: 133861ee49b65b8d84c0a0c1a850f8eb
+      size: 1735
+    outs:
+    - path: out/output.txt
+      hash: md5
+      md5: 3a11ac841ea1665205e1744c055fa4b2
+      size: 930
