@@ -13,7 +13,7 @@ FAILURE_PROBABILITY = 0.5
 
 TASK_CACHE_POLICY = (
     INPUTS - "api_key"
-) + TASK_SOURCE  # Cache based on function inputs except 'api_key' and function's source code, we do not want anyone to see our API key in the shared cache
+) + TASK_SOURCE  # Cache based on function source code and inputs (except 'api_key', we do not want anyone to see our API key in the shared cache)
 
 
 @task(
