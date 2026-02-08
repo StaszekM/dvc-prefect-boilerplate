@@ -3,18 +3,27 @@ import time
 from datetime import datetime
 
 from prefect import task
+from prefect.cache_policies import INPUTS, TASK_SOURCE
 from prefect.tasks import exponential_backoff
 
 from src.schemas.RemoteLLMConfig import RemoteLLMConfig
 
-SLEEP_TIME = 0.1  # Simulated inference time in seconds
+SLEEP_TIME_SECONDS = 0.1
 FAILURE_PROBABILITY = 0.5
+
+TASK_CACHE_POLICY = (
+    INPUTS - "api_key"
+) + TASK_SOURCE  # Cache based on function inputs except 'api_key' and function's source code, we do not want anyone to see our API key in the shared cache
 
 
 @task(
-    retries=3, retry_delay_seconds=exponential_backoff(backoff_factor=2)
-)  # 2, 4, 8... seconds
-def simulate_llm_inference(input_text: str, model_config: RemoteLLMConfig) -> str:
+    retries=3,
+    retry_delay_seconds=exponential_backoff(backoff_factor=2),  # 2, 4, 8... seconds
+    cache_policy=TASK_CACHE_POLICY,
+)
+def simulate_llm_inference(
+    input_text: str, model_config: RemoteLLMConfig, api_key: str
+) -> str:
     """
     Simulate an LLM inference call.
 
@@ -37,7 +46,9 @@ def simulate_llm_inference(input_text: str, model_config: RemoteLLMConfig) -> st
     Side effects:
         Sleeps for SLEEP_TIME seconds and reads current system time.
     """
-    time.sleep(SLEEP_TIME)
+    time.sleep(SLEEP_TIME_SECONDS)
+
+    assert api_key, "API key must be provided for inference"
 
     if random.random() < FAILURE_PROBABILITY:
         raise ValueError("Simulated inference failure")

@@ -3,15 +3,21 @@
 Inference script that simulates LLM inference on a text dataset.
 """
 import argparse
+import os
 from pathlib import Path
 from typing import List
 
 import dvc.api  # type: ignore
+from dotenv import load_dotenv
 from prefect import flow
 from tqdm import tqdm
 
 from src.schemas.RemoteLLMConfig import RemoteLLMConfig
 from src.simulate_llm_inference import simulate_llm_inference
+
+load_dotenv()
+
+API_KEY = os.environ["API_KEY"]
 
 USE_TQDM = False  # Set to False to disable progress bars
 
@@ -49,7 +55,7 @@ def run_inference(input_path: str, output_path: str, config: RemoteLLMConfig):
         if not line:  # Skip empty lines
             continue
 
-        result = simulate_llm_inference(line, config)
+        result = simulate_llm_inference(line, config, API_KEY)
         results.append(result)
 
         if USE_TQDM:
