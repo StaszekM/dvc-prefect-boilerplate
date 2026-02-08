@@ -5,7 +5,9 @@ from datetime import datetime
 from prefect import task
 from prefect.cache_policies import INPUTS, TASK_SOURCE
 from prefect.tasks import exponential_backoff
+from prefect_aws.s3 import S3Bucket
 
+from src.prefect_blocks.s3_bucket import BUCKET_BLOCK_NAME
 from src.schemas.RemoteLLMConfig import RemoteLLMConfig
 
 SLEEP_TIME_SECONDS = 0.1
@@ -13,7 +15,7 @@ FAILURE_PROBABILITY = 0.5
 
 TASK_CACHE_POLICY = (
     INPUTS - "api_key"
-) + TASK_SOURCE  # Cache based on function source code and inputs (except 'api_key', we do not want anyone to see our API key in the shared cache)
+) + TASK_SOURCE  # Cache based on function source code (including the decorator) and inputs (except 'api_key', we do not want anyone to see our API key in the shared cache)
 
 
 @task(
@@ -21,6 +23,7 @@ TASK_CACHE_POLICY = (
     retry_delay_seconds=exponential_backoff(backoff_factor=2),  # 2, 4, 8... seconds
     cache_policy=TASK_CACHE_POLICY,
     persist_result=True,  # Cache_policy arg should be enough to enable persistence, but let's be explicit
+    result_storage=S3Bucket.load(BUCKET_BLOCK_NAME),
 )
 def simulate_llm_inference(
     input_text: str, model_config: RemoteLLMConfig, api_key: str
