@@ -9,8 +9,8 @@ stages:
       size: 631
     - path: src/simulate_llm_inference.py
       hash: md5
-      md5: 69c352f7e48902ff5c6a0bc8543a8966
-      size: 2021
+      md5: ba381c8f021eff3be19823f11f9e6dc6
+      size: 2128
     - path: src/stages/inference.py
       hash: md5
       md5: 81655cff84caef38356b626f63509daa
@@ -22,5 +22,5 @@ stages:
     outs:
     - path: out/output.txt
       hash: md5
-      md5: 7d6866e994c999e3b9f79317f85289d9
+      md5: 5e3cb3b2fe51355a623c52d83f5ef94e
       size: 1336

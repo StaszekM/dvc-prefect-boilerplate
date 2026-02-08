@@ -20,6 +20,7 @@ TASK_CACHE_POLICY = (
     retries=3,
     retry_delay_seconds=exponential_backoff(backoff_factor=2),  # 2, 4, 8... seconds
     cache_policy=TASK_CACHE_POLICY,
+    persist_result=True,  # Cache_policy arg should be enough to enable persistence, but let's be explicit
 )
 def simulate_llm_inference(
     input_text: str, model_config: RemoteLLMConfig, api_key: str
