@@ -9,12 +9,12 @@ stages:
       size: 631
     - path: src/simulate_llm_inference.py
       hash: md5
-      md5: 2ec1dbe27bfe3734b9dd52e6a3222a20
-      size: 2925
+      md5: 2cc00ece1f38f04e217e33366ba54c3e
+      size: 3018
     - path: src/stages/inference.py
       hash: md5
-      md5: 81655cff84caef38356b626f63509daa
-      size: 2378
+      md5: b26dbe062f6266b86bcfdcb313464eb4
+      size: 2687
     params:
       params.yaml:
         model_name: llama3.3
@@ -22,5 +22,5 @@ stages:
     outs:
     - path: out/output.txt
       hash: md5
-      md5: c96d1092c51d38c6c572378267d61c0c
+      md5: 536dadfa7b8e24ecc86a3e2811de05a2
       size: 1336

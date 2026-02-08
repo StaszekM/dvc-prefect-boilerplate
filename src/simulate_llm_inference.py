@@ -42,7 +42,8 @@ REDIS_PASSWORD = os.environ["REDIS_PASSWORD"]
         ),
     ),
     persist_result=True,  # Cache_policy arg should be enough to enable persistence, but let's be explicit
-    result_storage=S3Bucket.load(BUCKET_BLOCK_NAME),  # type: ignore
+    result_storage=S3Bucket.load(BUCKET_BLOCK_NAME),  # type: ignore (coroutine resolves to object)
+    tags=["llm_inference"],  # targeted by concurrency limits
 )
 def simulate_llm_inference(
     input_text: str, model_config: RemoteLLMConfig, api_key: str
