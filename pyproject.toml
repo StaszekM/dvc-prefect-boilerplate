@@ -7,5 +7,6 @@ requires-python = ">=3.12"
 dependencies = [
     "dvc>=3.66.1",
     "prefect>=3.6.16",
+    "pydantic>=2.12.5",
     "tqdm>=4.67.3",
 ]

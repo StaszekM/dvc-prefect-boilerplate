@@ -7,3 +7,6 @@ stages:
       - data/input.txt
     outs:
       - out/output.txt
+    params:
+      - model_name
+      - temperature

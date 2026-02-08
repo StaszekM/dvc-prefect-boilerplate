@@ -6,9 +6,11 @@ import argparse
 from pathlib import Path
 from typing import List
 
+import dvc.api  # type: ignore
 from prefect import flow
 from tqdm import tqdm
 
+from src.schemas.RemoteLLMConfig import RemoteLLMConfig
 from src.simulate_llm_inference import simulate_llm_inference
 
 USE_TQDM = False  # Set to False to disable progress bars
@@ -17,7 +19,7 @@ USE_TQDM = False  # Set to False to disable progress bars
 @flow(
     name="LLM Inference Flow", description="Run simulated LLM inference on a text file."
 )
-def run_inference(input_path: str, output_path: str):
+def run_inference(input_path: str, output_path: str, config: RemoteLLMConfig):
     """
     Run inference on all lines in the input file.
 
@@ -47,7 +49,7 @@ def run_inference(input_path: str, output_path: str):
         if not line:  # Skip empty lines
             continue
 
-        result = simulate_llm_inference(line)
+        result = simulate_llm_inference(line, config)
         results.append(result)
 
         if USE_TQDM:
@@ -72,4 +74,8 @@ if __name__ == "__main__":
     parser.add_argument("output_path", help="Path to write outputs")
     args = parser.parse_args()
 
-    run_inference(args.input_path, args.output_path)
+    model_config = RemoteLLMConfig.model_validate(
+        dvc.api.params_show()  # pyright: ignore[reportUnknownMemberType]
+    )
+
+    run_inference(args.input_path, args.output_path, config=model_config)
