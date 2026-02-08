@@ -24,3 +24,27 @@ stages:
       hash: md5
       md5: 3e7a87035381f89d8150eda1a65ca76e
       size: 1336
+  judge:
+    cmd: python -m src.stages.judge out/output.txt out/judge_output.txt
+    deps:
+    - path: out/output.txt
+      hash: md5
+      md5: 3e7a87035381f89d8150eda1a65ca76e
+      size: 1336
+    - path: src/simulate_judge_inference.py
+      hash: md5
+      md5: f63f5e2ace24c74c3fbb9f6663696b30
+      size: 563
+    - path: src/stages/judge.py
+      hash: md5
+      md5: 2a0e2f352c41ee64967a856ffe955ebf
+      size: 2246
+    params:
+      params.yaml:
+        model_name: llama3.3
+        temperature: 0.7
+    outs:
+    - path: out/judge_output.txt
+      hash: md5
+      md5: 0fcebfe6248d0f041a8432bc5dcf17c9
+      size: 1429

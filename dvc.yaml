@@ -10,3 +10,16 @@ stages:
     params:
       - model_name
       - temperature
+
+  judge:
+    cmd: python -m src.stages.judge out/output.txt out/judge_output.txt
+    deps:
+      - src/stages/judge.py
+      - src/simulate_judge_inference.py
+      - out/output.txt
+    outs:
+      - out/judge_output.txt
+    params:
+      - model_name
+      - temperature
+
