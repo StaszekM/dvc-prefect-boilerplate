@@ -6,10 +6,17 @@ import argparse
 from pathlib import Path
 from typing import List
 
-from src.simulate_llm_inference import simulate_llm_inference
+from prefect import flow
 from tqdm import tqdm
 
+from src.simulate_llm_inference import simulate_llm_inference
 
+USE_TQDM = False  # Set to False to disable progress bars
+
+
+@flow(
+    name="LLM Inference Flow", description="Run simulated LLM inference on a text file."
+)
 def run_inference(input_path: str, output_path: str):
     """
     Run inference on all lines in the input file.
@@ -27,21 +34,33 @@ def run_inference(input_path: str, output_path: str):
     # Read input file
     with open(input_file, "r", encoding="utf-8") as f:
         lines = f.readlines()
-        # Process each line with a progress bar
-        results: List[str] = []
-        for line in tqdm(lines, desc="Processing", unit="line", total=len(lines)):
-            line = line.strip()
-            if line:  # Skip empty lines
-                result = simulate_llm_inference(line)
-                results.append(result)
-                tqdm.write(f"Processed: {line[:50]}...")
 
-        # Write results
-        with open(output_file, "w", encoding="utf-8") as f:
-            f.write("\n".join(results))
+    results: List[str] = []
 
-        print(f"\nInference complete! Processed {len(results)} lines.")
-        print(f"Output saved to: {output_path}")
+    if USE_TQDM:
+        iterator = tqdm(lines, desc="Processing", unit="line", total=len(lines))
+    else:
+        iterator = lines
+
+    for line in iterator:
+        line = line.strip()
+        if not line:  # Skip empty lines
+            continue
+
+        result = simulate_llm_inference(line)
+        results.append(result)
+
+        if USE_TQDM:
+            tqdm.write(f"Processed: {line[:50]}...")
+        else:
+            print(f"Processed: {line[:50]}...")
+
+    # Write results
+    with open(output_file, "w", encoding="utf-8") as f:
+        f.write("\n".join(results))
+
+    print(f"\nInference complete! Processed {len(results)} lines.")
+    print(f"Output saved to: {output_path}")
 
 
 if __name__ == "__main__":
