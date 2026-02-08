@@ -3,16 +3,14 @@
 Inference script that simulates LLM inference on a text dataset.
 """
 import argparse
-import asyncio
 import os
 from pathlib import Path
 from typing import List
 
 import dvc.api  # type: ignore
 from dotenv import load_dotenv
-from prefect import flow, get_client
+from prefect import flow
 from prefect.futures import PrefectFuture, wait
-from tqdm import tqdm
 
 from src.schemas.RemoteLLMConfig import RemoteLLMConfig
 from src.simulate_llm_inference import simulate_llm_inference
@@ -20,16 +18,6 @@ from src.simulate_llm_inference import simulate_llm_inference
 load_dotenv()
 
 API_KEY = os.environ["API_KEY"]
-
-USE_TQDM = False  # Set to False to disable progress bars
-
-
-async def set_concurrency_limit():
-    async with get_client() as client:
-        await client.create_concurrency_limit(tag="llm_inference", concurrency_limit=10)
-
-
-asyncio.run(set_concurrency_limit())
 
 
 @flow(
@@ -53,19 +41,18 @@ def run_inference(input_path: str, output_path: str, config: RemoteLLMConfig):
     with open(input_file, "r", encoding="utf-8") as f:
         lines = f.readlines()
 
-    if USE_TQDM:
-        iterator = tqdm(lines, desc="Processing", unit="line", total=len(lines))
-    else:
-        iterator = lines
-
     tasks: List[PrefectFuture[str]] = []
 
-    for line in iterator:
+    for line in lines:
         line = line.strip()
         if not line:  # Skip empty lines
             continue
 
-        task: PrefectFuture[str] = (simulate_llm_inference).submit(line, config, API_KEY)  # type: ignore (submit is added by the task decorator)
+        task = simulate_llm_inference.submit(
+            line,
+            config,
+            API_KEY,
+        )
         tasks.append(task)
 
     wait(tasks)  # Wait for all tasks to complete
