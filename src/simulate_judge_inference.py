@@ -14,7 +14,7 @@ def simulate_judge_inference(
     """
 
     # Simulate some processing time
-    time.sleep(0.05)
+    time.sleep(0.1)
 
     if random.random() < 0.5:
         return f"good | {input_text}"

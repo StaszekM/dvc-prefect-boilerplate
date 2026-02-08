@@ -5,9 +5,10 @@ Judge script that evaluates inference outputs.
 import argparse
 import os
 from pathlib import Path
-from typing import List
+from typing import Any, List
 
 import dvc.api  # type: ignore
+import tqdm
 from dotenv import load_dotenv
 from prefect import flow
 from prefect.futures import PrefectFuture, wait
@@ -44,6 +45,11 @@ def run_judge(input_path: str, output_path: str, config: RemoteLLMConfig):
 
     tasks: List[PrefectFuture[str]] = []
 
+    progress_bar = tqdm.tqdm(total=len(lines), desc="Processing")
+
+    def update_progress_bar(_: Any):
+        progress_bar.update(1)
+
     for line in lines:
         line = line.strip()
         if not line:  # Skip empty lines
@@ -54,6 +60,7 @@ def run_judge(input_path: str, output_path: str, config: RemoteLLMConfig):
             config,
             API_KEY,
         )
+        task.add_done_callback(update_progress_bar)
         tasks.append(task)
 
     wait(tasks)  # Wait for all tasks to complete
